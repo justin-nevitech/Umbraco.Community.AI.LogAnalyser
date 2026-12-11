@@ -1,17 +1,22 @@
 <Project>
 
   <!--
-    Shared definition for the two test projects that run this suite:
+    Shared definition for the test projects that run this suite:
 
       Umbraco.Community.AI.LogAnalyser.Tests.v17\...v17.csproj  -> against the Umbraco 17 package
       Umbraco.Community.AI.LogAnalyser.Tests.v18\...v18.csproj  -> against the Umbraco 18 package
+      Umbraco.Community.AI.LogAnalyser.Tests.v19\...v19.csproj  -> against the Umbraco 19 package
 
     This directory (Umbraco.Community.AI.LogAnalyser.Tests) is NOT a project. It is the single
     home for the test sources, mirroring how Umbraco.Community.AI.LogAnalyser holds the shared
-    product sources. Both wrappers compile these same files, so every test runs against both
-    Umbraco majors and the UMBRACO_18 code path is exercised rather than merely compiled.
+    product sources. Every wrapper compiles these same files, so every test runs against every
+    Umbraco major and the UMBRACO_18_OR_GREATER code path is exercised rather than merely compiled.
 
-    Add new test files here; both wrappers pick them up automatically.
+    Add new test files here; all wrappers pick them up automatically.
+
+    Per-wrapper overrides: .v19 sets TargetFramework to net11.0 (Umbraco 19 targets .NET 11)
+    and MicrosoftExtensionsAIVersion to 11.* (Umbraco.AI 19 requires Microsoft.Extensions.AI
+    [11.1.0, 12); keeping 10.* there fails restore with NU1605).
   -->
 
   <PropertyGroup>
@@ -23,6 +28,10 @@
     <!-- Only the COMPILE globs are replaced: the sources are shared from this directory and the
          default glob is relative to each wrapper's own folder. -->
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <!-- Must track the Microsoft.Extensions.AI major that the wrapper's Umbraco.AI depends on.
+         A wrapper overrides it by setting the property before importing this file. -->
+    <MicrosoftExtensionsAIVersion Condition="'$(MicrosoftExtensionsAIVersion)' == ''">10.*</MicrosoftExtensionsAIVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -34,7 +43,7 @@
     </PackageReference>
     <PackageReference Include="NSubstitute" Version="6.*" />
     <PackageReference Include="FluentAssertions" Version="8.*" />
-    <PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="$(MicrosoftExtensionsAIVersion)" />
   </ItemGroup>
 
   <!-- Shared test sources. Each wrapper's own bin/obj are excluded. -->

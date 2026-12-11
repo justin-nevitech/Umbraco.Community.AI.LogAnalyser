@@ -5,15 +5,16 @@
 
     This project owns NO sources of its own: it compiles the shared files in
     ..\Umbraco.Community.AI.LogAnalyser via LogAnalyser.Shared.props, and produces the same
-    assembly name and PackageId as the Umbraco 18 variant. The only difference between the
-    two variants is:
+    assembly name and PackageId as the Umbraco 18 and 19 variants. The differences between
+    the variants are:
 
-      * Umbraco / Umbraco.AI package ranges -> [17,18) here, [18,19) in the .v18 project
-      * the UMBRACO_18 compilation symbol, defined only by the .v18 project, which selects
-        the Microsoft.AspNetCore.OpenApi registration in Composers\AILogAnalyserApiComposer.cs
-        (Umbraco 18 removed Swashbuckle)
+      * Umbraco / Umbraco.AI package ranges -> [17,18) here, [18,19) in .v18, [19,20) in .v19
+      * the target framework -> net10.0 here and in .v18, net11.0 in .v19
+      * the UMBRACO_18_OR_GREATER compilation symbol, defined by .v18 and .v19 but not here,
+        which selects the Microsoft.AspNetCore.OpenApi registration in
+        Composers\AILogAnalyserApiComposer.cs (Umbraco 18 removed Swashbuckle)
 
-    Add new source files to Umbraco.Community.AI.LogAnalyser; both variants pick them up
+    Add new source files to Umbraco.Community.AI.LogAnalyser; all variants pick them up
     automatically.
 
     This produces the 17.x releases of the package. See docs/BUILDING.md.

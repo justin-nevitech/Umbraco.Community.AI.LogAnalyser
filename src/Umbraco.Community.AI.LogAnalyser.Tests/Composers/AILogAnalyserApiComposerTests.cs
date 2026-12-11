@@ -13,9 +13,9 @@ namespace Umbraco.Community.AI.LogAnalyser.Tests.Composers;
 
 /// <summary>
 /// Exercises the composer against a real <see cref="ServiceCollection"/>. These tests matter most
-/// on the Umbraco 18 build: the OpenAPI registration is the only code behind <c>#if UMBRACO_18</c>,
-/// and running the suite from both the .v17 and .v18 test wrappers means each major's branch is
-/// actually executed rather than merely compiled.
+/// on the Umbraco 18+ builds: the OpenAPI registration is the only code behind
+/// <c>#if UMBRACO_18_OR_GREATER</c>, and running the suite from the .v17, .v18 and .v19 test
+/// wrappers means each branch is actually executed rather than merely compiled.
 /// </summary>
 public class AILogAnalyserApiComposerTests
 {
@@ -124,13 +124,13 @@ public class AILogAnalyserApiComposerTests
     public void Compose_ConfiguresOpenApi_WithoutThrowing()
     {
         // The registration path differs per major (Swashbuckle on 17, Microsoft.AspNetCore.OpenApi
-        // on 18) and is what #if UMBRACO_18 selects. Composing must succeed on both.
+        // on 18+) and is what #if UMBRACO_18_OR_GREATER selects. Composing must succeed on every major.
         var act = () => Compose();
 
         act.Should().NotThrow();
     }
 
-#if !UMBRACO_18
+#if !UMBRACO_18_OR_GREATER
     [Fact]
     public void Compose_RegistersCustomOperationIdHandler_OnUmbraco17()
     {
@@ -141,6 +141,32 @@ public class AILogAnalyserApiComposerTests
         // Clean operation ids keep the generated TypeScript client's method names concise.
         services.Should().Contain(d =>
             d.ServiceType == typeof(Umbraco.Cms.Api.Common.OpenApi.IOperationIdHandler));
+    }
+#else
+    [Fact]
+    public void Compose_RegistersNamedOpenApiDocument_OnUmbraco18OrGreater()
+    {
+        using var provider = Compose();
+
+        // AddBackOfficeOpenApiDocument registers a named Microsoft.AspNetCore.OpenApi document;
+        // the name must match [MapToApi(Constants.ApiName)] or the endpoint is left out of it.
+        var options = provider
+            .GetRequiredService<IOptionsMonitor<Microsoft.AspNetCore.OpenApi.OpenApiOptions>>()
+            .Get(Constants.ApiName);
+
+        options.DocumentName.Should().Be(Constants.ApiName);
+    }
+
+    [Fact]
+    public void Compose_DoesNotRegisterSwashbuckleOperationIdHandler_OnUmbraco18OrGreater()
+    {
+        var (builder, services) = CreateBuilder();
+
+        new AILogAnalyserApiComposer().Compose(builder);
+
+        // Swashbuckle is gone on 18+; operation ids come from the document's operation transformer.
+        services.Should().NotContain(d =>
+            d.ServiceType.FullName == "Umbraco.Cms.Api.Common.OpenApi.IOperationIdHandler");
     }
 #endif
 

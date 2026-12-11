@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    Umbraco 19 variant of the package.
+
+    This project owns NO sources of its own: it compiles the same files as the Umbraco 17 and
+    18 projects via ..\Umbraco.Community.AI.LogAnalyser\LogAnalyser.Shared.props, and produces
+    the same assembly name and PackageId. The differences are exactly:
+
+      * Umbraco / Umbraco.AI package ranges -> [19,20)
+      * TargetFramework net11.0 (Umbraco 19 targets .NET 11; the shared default is net10.0)
+      * the UMBRACO_18_OR_GREATER compilation symbol, which selects the
+        Microsoft.AspNetCore.OpenApi registration in Composers\AILogAnalyserApiComposer.cs
+        (Umbraco 18 removed Swashbuckle, and 19 keeps the 18 API)
+
+    Add new source files to the Umbraco.Community.AI.LogAnalyser shared source folder; they
+    are picked up here automatically.
+
+    This produces the 19.x releases of the package. See docs/BUILDING.md.
+  -->
+
+  <Import Project="..\Umbraco.Community.AI.LogAnalyser\LogAnalyser.Shared.props" />
+  <Import Project="..\Umbraco.Community.AI.LogAnalyser\SharedBackofficeAssets.targets" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);UMBRACO_18_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="[19.0.0, 20.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[19.0.0, 20.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Common" Version="[19.0.0, 20.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[19.0.0, 20.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Umbraco.AI" Version="[19.0.0, 20.0.0)" />
+  </ItemGroup>
+
+</Project>
