@@ -3,7 +3,7 @@ using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Community.AI.LogAnalyser.Models;
 using Umbraco.Community.AI.LogAnalyser.Services;
-#if UMBRACO_18
+#if UMBRACO_18_OR_GREATER
 using Microsoft.AspNetCore.OpenApi;
 using Umbraco.Cms.Api.Common.OpenApi;
 using Umbraco.Cms.Api.Management.OpenApi;
@@ -36,7 +36,7 @@ namespace Umbraco.Community.AI.LogAnalyser.Composers
             ConfigureOpenApi(builder);
         }
 
-#if UMBRACO_18
+#if UMBRACO_18_OR_GREATER
         // Umbraco 18 replaced Swashbuckle with Microsoft.AspNetCore.OpenApi. Custom backoffice
         // API documents are registered via the AddBackOfficeOpenApiDocument helper, which wires
         // up Umbraco's conventions and OAuth2 backoffice authentication in one call. The document

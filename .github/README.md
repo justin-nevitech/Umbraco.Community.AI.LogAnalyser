@@ -12,16 +12,17 @@ Supports any AI provider available through the [Umbraco.AI](https://www.nuget.or
 
 ## Compatibility
 
-The package builds from a single codebase against both Umbraco 17 and 18. Packaging is **version-aligned**: the package major matches your Umbraco major.
+The package builds from a single codebase against Umbraco 17, 18 and 19. Packaging is **version-aligned**: the package major matches your Umbraco major.
 
 | Umbraco | Package version | Status |
 |---------|-----------------|--------|
 | 17.x    | `17.x`          | ✅ Supported (requires Umbraco 17.4.0+) |
 | 18.x    | `18.x`          | ✅ Supported |
+| 19.x    | `19.x`          | ✅ Supported (.NET 11) |
 
-Umbraco 18 dropped Swashbuckle, so the OpenAPI integration is migrated to the `Microsoft.AspNetCore.OpenApi` stack on that major; everything else is shared code. See [docs/BUILDING.md](../docs/BUILDING.md) for the technical details.
+Umbraco 18 dropped Swashbuckle, so the OpenAPI integration is migrated to the `Microsoft.AspNetCore.OpenApi` stack from that major onwards; everything else is shared code. Umbraco 19 runs on .NET 11, and the `19.x` package targets `net11.0` to match. See [docs/BUILDING.md](../docs/BUILDING.md) for the technical details.
 
-> **Pin the major when installing.** Both majors publish under the same package ID, and NuGet resolves the *latest* version rather than the one matching your Umbraco major — so a bare `dotnet add package` on an Umbraco 17 site will pull the `18.x` package and fail with a `NU1107` version conflict. Specify the major you need (see [Installation](#installation)).
+> **Pin the major when installing.** Every major publishes under the same package ID, and NuGet resolves the *latest* version rather than the one matching your Umbraco major — so a bare `dotnet add package` on an Umbraco 17 or 18 site will pull the newest major's package and fail with a `NU1107` version conflict. Specify the major you need (see [Installation](#installation)).
 
 ## Features
 
@@ -48,9 +49,12 @@ dotnet add package Umbraco.Community.AI.LogAnalyser --version "17.*"
 
 # Umbraco 18
 dotnet add package Umbraco.Community.AI.LogAnalyser --version "18.*"
+
+# Umbraco 19
+dotnet add package Umbraco.Community.AI.LogAnalyser --version "19.*"
 ```
 
-The `"17.*"` / `"18.*"` floating version keeps you on the line built for your Umbraco major while still picking up its latest patch. Omitting `--version` resolves to the highest version published overall, which will be the wrong major for Umbraco 17 sites.
+The `"17.*"` / `"18.*"` / `"19.*"` floating version keeps you on the line built for your Umbraco major while still picking up its latest patch. Omitting `--version` resolves to the highest version published overall, which will be the wrong major for sites on an older Umbraco major.
 
 You will also need at least one Umbraco.AI provider package installed and configured, for example:
 

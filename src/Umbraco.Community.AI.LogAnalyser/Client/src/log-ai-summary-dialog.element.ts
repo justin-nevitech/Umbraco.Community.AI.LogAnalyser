@@ -229,16 +229,20 @@ export default class LogAiSummaryDialogElement extends UmbModalBaseElement<LogAi
         this._loading = false;
         return;
       }
-      const token = await authContext.getLatestToken();
+      // One built bundle serves every Umbraco major. Umbraco 19 authenticates the backoffice with
+      // a server-owned cookie and removed getLatestToken(); 17/18 still expect a bearer token.
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      const getLatestToken = (authContext as { getLatestToken?: () => Promise<string> }).getLatestToken;
+      if (typeof getLatestToken === 'function') {
+        headers['Authorization'] = `Bearer ${await getLatestToken.call(authContext)}`;
+      }
 
       const response = await fetch(
         '/umbraco/ailoganalyser/api/v1.0/analyse',
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
+          credentials: authContext.getOpenApiConfiguration().credentials ?? 'same-origin',
+          headers,
           body: JSON.stringify({
             level: this.data?.level,
             timestamp: this.data?.timestamp,

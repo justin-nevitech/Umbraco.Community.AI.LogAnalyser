@@ -5,7 +5,8 @@ name: Release Package
 # project to pack is selected from the tag's leading major number:
 #   tag 17.2.3      -> Umbraco.Community.AI.LogAnalyser.v17  (Umbraco [17,18))
 #   tag 18.0.0      -> Umbraco.Community.AI.LogAnalyser.v18  (Umbraco [18,19))
-# Both variants build the same sources and publish under one PackageId.
+#   tag 19.0.0      -> Umbraco.Community.AI.LogAnalyser.v19  (Umbraco [19,20), net11.0)
+# All variants build the same sources and publish under one PackageId.
 # Both stable (1.2.3) and prerelease (1.2.3-rc1) tags are supported.
 
 on:
@@ -23,9 +24,12 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v2
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          # 17.x/18.x tags build net10.0; 19.x tags build net11.0.
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Select package project from tag major
         id: project
@@ -36,7 +40,9 @@ jobs:
                 tests="src/Umbraco.Community.AI.LogAnalyser.Tests.v17/Umbraco.Community.AI.LogAnalyser.Tests.v17.csproj" ;;
             18) path="src/Umbraco.Community.AI.LogAnalyser.v18/Umbraco.Community.AI.LogAnalyser.v18.csproj"
                 tests="src/Umbraco.Community.AI.LogAnalyser.Tests.v18/Umbraco.Community.AI.LogAnalyser.Tests.v18.csproj" ;;
-            *)  echo "::error::Tag major '$major' has no matching package project (expected 17 or 18)." && exit 1 ;;
+            19) path="src/Umbraco.Community.AI.LogAnalyser.v19/Umbraco.Community.AI.LogAnalyser.v19.csproj"
+                tests="src/Umbraco.Community.AI.LogAnalyser.Tests.v19/Umbraco.Community.AI.LogAnalyser.Tests.v19.csproj" ;;
+            *)  echo "::error::Tag major '$major' has no matching package project (expected 17, 18 or 19)." && exit 1 ;;
           esac
           echo "major=$major" >> "$GITHUB_OUTPUT"
           echo "path=$path"   >> "$GITHUB_OUTPUT"

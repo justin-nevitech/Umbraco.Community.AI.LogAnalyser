@@ -8,7 +8,7 @@
 
   <!--
     Umbraco 18 test site. Mirrors TestSite.v17 but on the Umbraco 18 package line, and
-    references the .v18 wrapper package project so the UMBRACO_18 code path is exercised end
+    references the .v18 wrapper package project so the UMBRACO_18_OR_GREATER code path is exercised end
     to end. See docs/BUILDING.md.
   -->
   <ItemGroup>
@@ -37,7 +37,7 @@
 
   <ItemGroup>
     <!-- The Umbraco 18 variant of the package (same sources as the v17 project, compiled
-         against Umbraco 18 with UMBRACO_18 defined). -->
+         against Umbraco 18 with UMBRACO_18_OR_GREATER defined). -->
     <ProjectReference Include="..\Umbraco.Community.AI.LogAnalyser.v18\Umbraco.Community.AI.LogAnalyser.v18.csproj" />
   </ItemGroup>
 

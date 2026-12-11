@@ -18,10 +18,11 @@ Packaging is **version-aligned** — the package major matches your Umbraco majo
 |---------|-----------------|--------|
 | 17.x    | `17.x`          | ✅ Supported (requires Umbraco 17.4.0+) |
 | 18.x    | `18.x`          | ✅ Supported |
+| 19.x    | `19.x`          | ✅ Supported (.NET 11) |
 
-Umbraco 18 dropped Swashbuckle, so the OpenAPI integration uses the `Microsoft.AspNetCore.OpenApi` stack on that major; everything else is shared code.
+Umbraco 18 dropped Swashbuckle, so the OpenAPI integration uses the `Microsoft.AspNetCore.OpenApi` stack from that major onwards; everything else is shared code. Umbraco 19 runs on .NET 11, and the `19.x` package targets `net11.0` to match.
 
-> **Pin the major when installing.** Both majors publish under the same package ID, and NuGet resolves the *latest* version rather than the one matching your Umbraco major — so a bare `dotnet add package` on an Umbraco 17 site will pull the `18.x` package and fail with a `NU1107` version conflict.
+> **Pin the major when installing.** Every major publishes under the same package ID, and NuGet resolves the *latest* version rather than the one matching your Umbraco major — so a bare `dotnet add package` on an Umbraco 17 or 18 site will pull the newest major's package and fail with a `NU1107` version conflict.
 
 ## Quick Start
 
@@ -33,6 +34,9 @@ dotnet add package Umbraco.Community.AI.LogAnalyser --version "17.*"
 
 # Umbraco 18
 dotnet add package Umbraco.Community.AI.LogAnalyser --version "18.*"
+
+# Umbraco 19
+dotnet add package Umbraco.Community.AI.LogAnalyser --version "19.*"
 ```
 
 You will also need at least one Umbraco.AI provider package installed and configured (e.g. `Umbraco.AI.OpenAI`).

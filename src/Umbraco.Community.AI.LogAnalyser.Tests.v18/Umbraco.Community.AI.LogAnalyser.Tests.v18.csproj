@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Runs the shared test suite against the Umbraco 18 variant of the package, with UMBRACO_18
+    Runs the shared test suite against the Umbraco 18 variant of the package, with UMBRACO_18_OR_GREATER
     defined so the tests compile and exercise the same branches as the shipped v18 assembly.
     Owns no sources of its own - see ..\Umbraco.Community.AI.LogAnalyser.Tests.
   -->
@@ -11,7 +11,7 @@
   <PropertyGroup>
     <AssemblyName>Umbraco.Community.AI.LogAnalyser.Tests.v18</AssemblyName>
     <RootNamespace>Umbraco.Community.AI.LogAnalyser.Tests</RootNamespace>
-    <DefineConstants>$(DefineConstants);UMBRACO_18</DefineConstants>
+    <DefineConstants>$(DefineConstants);UMBRACO_18_OR_GREATER</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the shared test suite against the Umbraco 19 variant of the package, with
+    UMBRACO_18_OR_GREATER defined so the tests compile and exercise the same branches as the
+    shipped v19 assembly. Owns no sources of its own - see ..\Umbraco.Community.AI.LogAnalyser.Tests.
+
+    Umbraco 19 targets .NET 11 and Umbraco.AI 19 depends on Microsoft.Extensions.AI 11.x, so
+    both are overridden here (set before the import so the shared default does not apply).
+  -->
+
+  <PropertyGroup>
+    <MicrosoftExtensionsAIVersion>11.*</MicrosoftExtensionsAIVersion>
+  </PropertyGroup>
+
+  <Import Project="..\Umbraco.Community.AI.LogAnalyser.Tests\LogAnalyser.Tests.Shared.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>Umbraco.Community.AI.LogAnalyser.Tests.v19</AssemblyName>
+    <RootNamespace>Umbraco.Community.AI.LogAnalyser.Tests</RootNamespace>
+    <DefineConstants>$(DefineConstants);UMBRACO_18_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Umbraco.Community.AI.LogAnalyser.v19\Umbraco.Community.AI.LogAnalyser.v19.csproj" />
+  </ItemGroup>
+
+</Project>
