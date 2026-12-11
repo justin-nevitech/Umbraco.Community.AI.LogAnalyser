@@ -8,6 +8,10 @@ name: Release Package
 #   tag 19.0.0      -> Umbraco.Community.AI.LogAnalyser.v19  (Umbraco [19,20), net11.0)
 # All variants build the same sources and publish under one PackageId.
 # Both stable (1.2.3) and prerelease (1.2.3-rc1) tags are supported.
+#
+# Publishing uses NuGet Trusted Publishing (OIDC), so no long-lived API key is stored.
+# Requires a trusted publishing policy on nuget.org for this repo and workflow file,
+# and a NUGET_USER secret holding the nuget.org username (not email).
 
 on:
   push:
@@ -19,9 +23,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    permissions:
+      id-token: write   # required for NuGet trusted publishing (OIDC)
+      contents: read
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -51,10 +59,17 @@ jobs:
       # Gate the release on the suite for the major being published, so a broken tag cannot
       # reach NuGet. The test project references the same package project that is packed below.
       - name: Test
-        run: dotnet test ${{steps.project.outputs.tests}} -c Release
+        run: dotnet test ${{ steps.project.outputs.tests }} -c Release
 
       - name: Build & Pack
-        run: dotnet pack ${{steps.project.outputs.path}} -c Release /p:Version=${{github.ref_name}} -o ${{github.workspace}}/artifacts
+        run: dotnet pack ${{ steps.project.outputs.path }} -c Release /p:Version=${{ github.ref_name }} -o ${{ github.workspace }}/artifacts
+
+      # Exchange the GitHub OIDC token for a short-lived NuGet API key.
+      - name: NuGet login (OIDC)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
 
       - name: Push to NuGet
-        run: dotnet nuget push "${{github.workspace}}/artifacts/*.nupkg" -k ${{secrets.NUGET_API_KEY}} -s https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "${{ github.workspace }}/artifacts/*.nupkg" -k ${{ steps.login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json --skip-duplicate
